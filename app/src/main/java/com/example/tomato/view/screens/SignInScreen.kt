@@ -1,9 +1,5 @@
 package com.example.tomato.view.screens
 
-import android.R.attr.onClick
-import android.util.Log
-import android.util.Log.v
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -22,14 +18,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,7 +54,6 @@ fun SignInScreen(
     var eMail by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
-    val authState by viewModel.authState.collectAsState()
 
     val googleSignInClient = remember { GoogleClient.getGoogleClient(context) }
 
@@ -71,40 +63,11 @@ fun SignInScreen(
         val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
         try {
             val account = task.getResult(ApiException::class.java)
-            Log.d("GOOGLE", "Signed in: ${account.email}")
             viewModel.onGoogleLogin(account)
-        } catch (e: Exception) {
-            Log.e("GOOGLE", "Failed: ${e.localizedMessage}")
+        } catch (e: ApiException) {
+            e.printStackTrace()
         }
     }
-
-//    LaunchedEffect(authState) {
-//        when (authState) {
-//            is AuthViewModel.AuthState.SignedIn -> {
-//                navController.navigate(Routes.HomeScreen.route) {
-//                    popUpTo(Routes.SignInScreen.route) { inclusive = true }
-//                }
-//            }
-//
-//            is AuthViewModel.AuthState.Success -> {
-//                navController.navigate(Routes.HomeScreen.route) {
-//                    popUpTo(Routes.SignInScreen.route) { inclusive = true }
-//                }
-//            }
-//            is AuthViewModel.AuthState.Error -> {
-//                val msg = (authState as AuthViewModel.AuthState.Error).message
-//                Log.d("GOOGLE", "Error: $msg")
-//                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-//            }
-//
-//            is AuthViewModel.AuthState.LoggedOut -> {
-//                navController.navigate(Routes.SignInScreen.route) {
-//                    popUpTo(Routes.SignUpScreen.route) { inclusive = true }
-//                }
-//            }
-//            else -> Unit
-//        }
-//    }
 
     Column(
         modifier = Modifier
@@ -136,28 +99,19 @@ fun SignInScreen(
 
         Spacer(Modifier.height(10.dp))
 
-//        when (authState) {
-//            is AuthViewModel.AuthState.Loading -> {
-//                CircularProgressIndicator()
-//            }
-//            else -> {
-//                Button(
-//                    onClick = {
-////                        viewModel.signIn(eMail, password)
-//                              },
-//                    shape = RoundedCornerShape(5.dp),
-//                    colors = ButtonDefaults.buttonColors(
-//                        containerColor = Colors.theme
-//                    ),
-//                    border = BorderStroke(1.dp, Color.Gray),
-//                    modifier = Modifier
-//                        .width(150.dp)
-//                        .height(50.dp),
-//                ) {
-//                    Text(text = "Sign In", color = Color.White)
-//                }
-//            }
-//        }
+        Button(
+            onClick = {},
+            shape = RoundedCornerShape(5.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Colors.theme
+            ),
+            border = BorderStroke(1.dp, Color.Gray),
+            modifier = Modifier
+                .width(150.dp)
+                .height(50.dp),
+        ) {
+            Text(text = "Sign In", color = Color.White)
+        }
 
         Spacer(Modifier.height(20.dp))
 
@@ -206,4 +160,3 @@ fun SignInScreen(
         }
     }
 }
-

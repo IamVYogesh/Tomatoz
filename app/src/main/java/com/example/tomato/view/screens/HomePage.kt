@@ -1,6 +1,5 @@
 package com.example.tomato.view.screens
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,15 +28,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.example.tomato.R
-import com.example.tomato.Routes
 import com.example.tomato.data.RecommendedFoodItems
 import com.example.tomato.data.SampleFoodItems
 import com.example.tomato.data.SearchCard
 import com.example.tomato.view.Colors
-import com.example.tomato.view.GoogleClient.getGoogleClient
 import com.example.tomato.view.RecommendedFoodItem
 import com.example.tomato.view.SampleFoodCard
 import com.example.tomato.view.SearchCards
@@ -45,14 +40,13 @@ import com.example.tomato.viewModel.AuthViewModel
 
 @Composable
 @Preview(showSystemUi = true)
-fun ShowHomePage(){
-    val navController = rememberNavController()
-    val viewModel : AuthViewModel = viewModel()
-    HomePage(modifier = Modifier, navController, viewModel )
+fun ShowHomePage() {
+    val viewModel: AuthViewModel = viewModel()
+    HomePage(modifier = Modifier, viewModel)
 }
 
 @Composable
-fun HomePage(modifier: Modifier, navController: NavController, viewModel: AuthViewModel) {
+fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
 
     val context = LocalContext.current
 
@@ -80,7 +74,13 @@ fun HomePage(modifier: Modifier, navController: NavController, viewModel: AuthVi
     )
 
     val recommendedFoodList = listOf(
-        RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 4.0, "Restaurant name", "25-30 mins"),
+        RecommendedFoodItems(
+            R.drawable.biriyani,
+            "Flat 100% off",
+            4.0,
+            "Restaurant name",
+            "25-30 mins"
+        ),
         RecommendedFoodItems(R.drawable.rolls, "Flat 50% off", 4.5, "Restaurant name", "25-30 mins"),
         RecommendedFoodItems(R.drawable.cakes4, "Flat 100% off", 2.6, "Restaurant name", "25-30 mins"),
         RecommendedFoodItems(R.drawable.rolls, "Flat 15% off", 4.5, "Restaurant name", "25-30 mins"),
@@ -89,23 +89,35 @@ fun HomePage(modifier: Modifier, navController: NavController, viewModel: AuthVi
         RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 3.0, "Restaurant name", "25-30 mins"),
         RecommendedFoodItems(R.drawable.rolls, "Flat 100% off", 5.3, "Restaurant name", "25-30 mins"),
         RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 5.0, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 4.2, "Restaurant name", "25-30 mins"),
+        RecommendedFoodItems(
+            R.drawable.biriyani,
+            "Flat 100% off",
+            4.2,
+            "Restaurant name",
+            "25-30 mins"
+        ),
         RecommendedFoodItems(R.drawable.cakes4, "Flat 100% off", 4.5, "Restaurant name", "25-30 mins"),
         RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 1.5, "Restaurant name", "25-30 mins"),
         RecommendedFoodItems(R.drawable.rolls, "Flat 100% off", 4.6, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 4.0, "Restaurant name", "25-30 mins"),
+        RecommendedFoodItems(
+            R.drawable.biriyani,
+            "Flat 100% off",
+            4.0,
+            "Restaurant name",
+            "25-30 mins"
+        ),
 
         )
 
     Box(
         modifier = Modifier.fillMaxSize()
-    ){
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Colors.background)
         ) {
-            item{
+            item {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -113,7 +125,7 @@ fun HomePage(modifier: Modifier, navController: NavController, viewModel: AuthVi
                         .background(Colors.theme)
                 )
             }
-            item{
+            item {
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -130,7 +142,7 @@ fun HomePage(modifier: Modifier, navController: NavController, viewModel: AuthVi
                 }
             }
 
-            item{
+            item {
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -150,7 +162,7 @@ fun HomePage(modifier: Modifier, navController: NavController, viewModel: AuthVi
                 }
             }
 
-            item{ Text(
+            item { Text(
                 modifier = Modifier.padding(start = 10.dp, top = 15.dp),
                 text = "RECOMMENDED FOR YOU", color = Colors.theme,
                 fontSize = 16.sp
@@ -180,12 +192,7 @@ fun HomePage(modifier: Modifier, navController: NavController, viewModel: AuthVi
         }
 
         Button(
-            onClick = {
-                viewModel.logout(context)
-                navController.navigate(Routes.SignInScreen.route) {
-                    popUpTo(Routes.SignUpScreen.route) { inclusive = true }
-                }
-            }
+            onClick = { viewModel.logout(context) }
         ) {
             Text(text = "Sign Out")
         }

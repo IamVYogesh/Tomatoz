@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -31,42 +30,23 @@ import kotlinx.coroutines.delay
 
 @Composable
 @Preview(showSystemUi = true)
-fun ShoWSplashScreen(){
+fun ShoWSplashScreen() {
 
     val navController = rememberNavController()
-    val viewModel : AuthViewModel = viewModel()
+    val viewModel: AuthViewModel = viewModel()
     SplashScreen(modifier = Modifier, navController, viewModel)
 }
 
 @Composable
-fun SplashScreen(modifier: Modifier = Modifier, navController: NavController, viewModel: AuthViewModel){
+fun SplashScreen(modifier: Modifier = Modifier, navController: NavController, viewModel: AuthViewModel) {
 
     val context = LocalContext.current
     val authState by viewModel.authState.collectAsState()
 
-    LaunchedEffect(true){
-        delay(3000L)
-        Log.d("Google", "Timed")
+    LaunchedEffect(true) {
+        delay(2000L) // Show splash for 2 seconds
         viewModel.loggedIn(context)
-//        navController.navigate(Routes.SignInScreen.route)
-    }
-
-    LaunchedEffect(authState) {
-        when (authState) {
-            is AuthViewModel.AuthState.SignedIn -> {
-                navController.navigate(Routes.HomeScreen.route) {
-                    popUpTo(Routes.SplashScreen.route) { inclusive = true }
-                }
-            }
-            is AuthViewModel.AuthState.Initial,
-            is AuthViewModel.AuthState.LoggedOut,
-            is AuthViewModel.AuthState.Error -> {
-                navController.navigate(Routes.SignInScreen.route) {
-                    popUpTo(Routes.SplashScreen.route) { inclusive = true }
-                }
-            }
-            else -> {} // Loading, etc.
-        }
+        Log.d("Tracker", "Splash screen : Home")
     }
 
     Box(
@@ -74,14 +54,14 @@ fun SplashScreen(modifier: Modifier = Modifier, navController: NavController, vi
             .fillMaxSize()
             .background(Colors.background),
         contentAlignment = Alignment.Center,
-        
-    ){
+
+        ) {
         Image(
             modifier = Modifier.size(150.dp),
             painter = painterResource(id = R.drawable.tomato),
             contentDescription = "tomato",
             colorFilter = ColorFilter.tint(Color(0xFF223DD6)),
 
-        )
+            )
     }
 }
