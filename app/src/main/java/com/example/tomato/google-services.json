@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "942543226134",
+    "firebase_url": "https://tomato-a0473-default-rtdb.firebaseio.com",
+    "project_id": "tomato-a0473",
+    "storage_bucket": "tomato-a0473.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:942543226134:android:8487c4a522ae7872dffc37",
+        "android_client_info": {
+          "package_name": "com.example.tomato"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "942543226134-nmhl8rq3bop7ef2kdots4ejigt74kf6a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCACSuLyv2zrqdKuXF7C81zCEeFtDWOZUs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "942543226134-nmhl8rq3bop7ef2kdots4ejigt74kf6a.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
