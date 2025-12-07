@@ -27,3 +27,18 @@ data class RecommendedFoodItems(
     val deliveryTime : String
 )
 
+data class Restaurants(
+    val name : String,
+    val menu : List<Menu>,
+    val rating : Double,
+    val offer : String,
+    val deliveryTime : String,
+    val distance : Int
+)
+
+data class Menu(
+    val foodName : String,
+    val price : Int,
+    val description : String? = null,
+    val image : Int
+)

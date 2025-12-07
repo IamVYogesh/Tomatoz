@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -22,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.tomato.R
 import com.example.tomato.Routes
 import com.example.tomato.view.Colors
@@ -42,6 +47,14 @@ import com.example.tomato.view.GoogleClient
 import com.example.tomato.viewModel.AuthViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
+
+@Preview(showSystemUi = true)
+@Composable
+fun ShowSignInScreen() {
+    val navController = rememberNavController()
+    val viewModel: AuthViewModel = viewModel()
+    SignInScreen(modifier = Modifier, viewModel, navController)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,7 +154,7 @@ fun SignInScreen(
         Button(
             onClick = { launcher.launch(googleSignInClient.signInIntent) },
             modifier = Modifier
-                .width(230.dp)
+                .wrapContentWidth()
                 .height(50.dp),
             shape = RoundedCornerShape(5.dp),
             colors = ButtonDefaults.buttonColors(
@@ -159,4 +172,16 @@ fun SignInScreen(
             Text(text = "Continue with Google", color = Color.Black)
         }
     }
+}
+
+@Composable
+fun CustomTextField(value : String, onValueChange : (String) -> Unit){
+
+    TextField(
+        value = value,
+        onValueChange = { onValueChange(it) },
+        modifier = Modifier
+            .fillMaxWidth().height(50.dp)
+            .padding(start = 20.dp, end = 20.dp),
+    )
 }
