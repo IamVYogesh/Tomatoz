@@ -3,9 +3,15 @@ package com.example.tomato.data
 import androidx.compose.ui.graphics.vector.ImageVector
 
 data class User(
-    val nickName: String = "",
-    val email: String = "",
-    val password: String = ""
+    val documentId : String? = "",
+    val nickName: String? = "",
+    val mobileNumber: String?  = "",
+    val email: String ="",
+    val password: String? = "" ,
+    val profilePic : String? = "",
+    val dob : String? = "",
+    val gender : String? = "",
+    val anniversary : String? = ""
 )
 
 data class SampleFoodItems(

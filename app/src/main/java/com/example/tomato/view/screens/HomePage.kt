@@ -2,6 +2,7 @@ package com.example.tomato.view.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +41,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -67,18 +74,25 @@ import com.google.accompanist.pager.ExperimentalPagerApi
 import com.google.accompanist.pager.HorizontalPager
 import com.google.accompanist.pager.PagerState
 import com.google.accompanist.pager.rememberPagerState
+import java.time.format.TextStyle
 import kotlin.collections.map
+import androidx.compose.material3.TextField
+import androidx.compose.material3.Text
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import com.example.tomato.Routes
 
 
 @Composable
 @Preview(showSystemUi = true)
 fun ShowHomePage() {
     val viewModel: AuthViewModel = viewModel()
-    HomePage(modifier = Modifier, viewModel)
+    val navController = rememberNavController()
+    HomePage(modifier = Modifier, viewModel, navController)
 }
 
 @Composable
-fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
+fun HomePage(modifier: Modifier, viewModel: AuthViewModel, navController : NavController) {
 
     val context = LocalContext.current
 
@@ -141,6 +155,24 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
 
         )
 
+
+    val listOfMenu = listOf(
+        Menu("Chicken tikka biriyani", 399, null,R.drawable.biriyani),
+        Menu("Cakes", 599, null,R.drawable.cakes4),
+        Menu("Spicy Chicken Roll", 99, null,R.drawable.rolls),
+        Menu("Chicken tikka biriyani", 399, null,R.drawable.biriyani),
+
+        )
+
+    val listOfRestaurants = listOf(
+        Restaurants("Aroma's Hyderabad Biriyani", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 6),
+        Restaurants("Jeeshan", listOfMenu, 4.2, "Flat 100% off", "25-30 mins", 2),
+        Restaurants("Chettinadu thalapakatti", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 5),
+        Restaurants("Godhavari ruchulu", listOfMenu, 3.8, "Flat 100% off", "25-30 mins", 2),
+        Restaurants("Aroma's Hyderabad Biriyani", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 4),
+        Restaurants("Fake paneer house", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 2)
+    )
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -200,25 +232,16 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
                 fontSize = 16.sp
             ) }
 
-            item {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .padding(5.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(listOfRestaurants) { restaurant ->
-                        RestaurantCard(
-                            listOfMenu = restaurant.menu,
-                            restaurantName = restaurant.name,
-                            rating = restaurant.rating,
-                            offer = restaurant.offer,
-                            deliveryTime = restaurant.deliveryTime,
-                            distance = restaurant.distance
-                        )
-                    }
-                }
+
+            items(listOfRestaurants) { restaurant ->
+                RestaurantCard(
+                    listOfMenu = restaurant.menu,
+                    restaurantName = restaurant.name,
+                    rating = restaurant.rating,
+                    offer = restaurant.offer,
+                    deliveryTime = restaurant.deliveryTime,
+                    distance = restaurant.distance
+                )
             }
         }
 
@@ -233,12 +256,13 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
             ) {
 
                 // LEFT: Location + subtitle
                 Column(
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.padding(start = 6.dp).fillMaxWidth(0.4f)
+
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically
@@ -253,7 +277,7 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
                         Text(
                             text = "Ab New Luxur...",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
+                            fontSize = 14.sp,
                             color = Color(0xFF1A1A1A),
                             modifier = Modifier.padding(start = 4.dp)
                         )
@@ -273,26 +297,27 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
                 }
 
                 // RIGHT: Gold badge + icons
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
 
                     GoldBadge()
 
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(5.dp))
 
                     CircleIcon(Icons.Default.AddCircle)
-                    Spacer(Modifier.width(8.dp))
-                    CircleText("Y") // profile
+                    Spacer(Modifier.width(5.dp))
+                    CircleText("Y", navController = navController) // profile
                 }
             }
 
             Spacer(Modifier.height(14.dp))
 
-            // ---------- SEARCH BAR ----------
-
 
             Spacer(Modifier.height(12.dp))
 
-            // ---------- TWO TOGGLE BUTTONS ----------
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -304,16 +329,11 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
                     SearchBarField()
                 }
 
-                ToggleIconButton(icon = Icons.Default.Add, label = "OFF")
+//                ToggleIconButton(icon = Icons.Default.Add, label = "OFF")
                 ToggleIconButton(icon = Icons.Default.FavoriteBorder, label = "OFF")
             }
         }
 
-        Button(
-            onClick = { viewModel.logout(context) }
-        ){
-            Text("Logout")
-        }
     }
 }
 
@@ -321,7 +341,6 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel) {
 @Composable
 @Preview
 fun SearchHeaderUIPreview() {
-    RestaurantCard(restaurantName = "Aroma's Hyderabad Biriyani", listOfMenu = listOfMenu, rating = 4.5, offer = "Flat 100% off", deliveryTime =  "25-30 mins", distance =  6)
 }
 
 @Composable
@@ -332,10 +351,10 @@ fun GoldBadge() {
                 color = Color(0xFFFFF1C4),
                 shape = RoundedCornerShape(20.dp)
             )
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 6.dp, vertical = 6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("GOLD", fontWeight = FontWeight.Bold, color = Color(0xFF805400))
+            Text("GOLD", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color(0xFF805400))
             Spacer(Modifier.width(4.dp))
             Text("₹1", color = Color(0xFF805400))
         }
@@ -359,11 +378,12 @@ fun CircleIcon(icon: ImageVector) {
 }
 
 @Composable
-fun CircleText(letter: String) {
+fun CircleText(letter: String, navController: NavController) {
     Box(
         modifier = Modifier
             .size(36.dp)
-            .background(Color(0xFFD0E3FF), CircleShape),
+            .background(Color(0xFFD0E3FF), CircleShape)
+            .clickable{ navController.navigate(Routes.AboutScreen.route) },
         contentAlignment = Alignment.Center
     ) {
         Text(letter, fontWeight = FontWeight.Bold, color = Color(0xFF1A73E8))
@@ -372,11 +392,12 @@ fun CircleText(letter: String) {
 
 @Composable
 fun SearchBarField() {
+    var item by rememberSaveable() { mutableStateOf("") }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(Color.White, RoundedCornerShape(8.dp))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
@@ -386,14 +407,26 @@ fun SearchBarField() {
             tint = Color(0xFFE63946)
         )
 
-        Text(
-            text = "Search \"tandoori\"",
-            fontSize = 16.sp,
-            color = Color(0xFF6F6F6F),
+        TextField(
+            value = item,
+            onValueChange = { item = it },
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp),
+
             modifier = Modifier
                 .padding(start = 10.dp)
-                .weight(1f)
+                .height(50.dp)
+                .weight(1f),
+
+            singleLine = true,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                cursorColor = Color(0xFF223DD6)
+            )
         )
+
 
         Divider(
             modifier = Modifier
@@ -435,23 +468,6 @@ fun ToggleIconButton(icon: ImageVector, label: String) {
         )
     }
 }
-
-val listOfMenu = listOf(
-    Menu("Chicken tikka biriyani", 399, null,R.drawable.biriyani),
-    Menu("Cakes", 599, null,R.drawable.cakes4),
-    Menu("Spicy Chicken Roll", 99, null,R.drawable.rolls),
-    Menu("Chicken tikka biriyani", 399, null,R.drawable.biriyani),
-
-    )
-
-val listOfRestaurants = listOf(
-    Restaurants("Aroma's Hyderabad Biriyani", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 6),
-    Restaurants("Jeeshan", listOfMenu, 4.2, "Flat 100% off", "25-30 mins", 2),
-    Restaurants("Chettinadu thalapakatti", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 5),
-    Restaurants("Godhavari ruchulu", listOfMenu, 3.8, "Flat 100% off", "25-30 mins", 2),
-    Restaurants("Aroma's Hyderabad Biriyani", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 4),
-    Restaurants("Fake paneer house", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 2)
-)
 
 
 @OptIn(ExperimentalPagerApi::class)

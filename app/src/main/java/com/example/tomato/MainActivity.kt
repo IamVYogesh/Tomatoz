@@ -16,6 +16,8 @@ import com.example.tomato.viewModel.AuthViewModel
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels()
 
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -26,7 +28,7 @@ class MainActivity : ComponentActivity() {
                     TomatoNavigation(
                         modifier = Modifier.padding(innerPadding),
                         navController = navController,
-                        viewModel = authViewModel
+                        viewModel = authViewModel,
                     )
                 }
             }
