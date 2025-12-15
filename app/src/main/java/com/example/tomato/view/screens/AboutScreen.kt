@@ -58,17 +58,17 @@ import com.example.tomato.viewModel.AuthViewModel
 import kotlinx.coroutines.launch
 
 
-@Composable
-@Preview(showBackground = true)
-fun ShowAboutScreen(){
-    val navController  = rememberNavController()
-    val viewModel : AuthViewModel = viewModel()
-    AboutScreen(
-        modifier = Modifier,
-        navController = navController,
-        viewModel = viewModel
-    )
-}
+//@Composable
+//@Preview(showBackground = true)
+//fun ShowAboutScreen(){
+//    val navController  = rememberNavController()
+//    val viewModel : AuthViewModel = viewModel()
+//    AboutScreen(
+//        modifier = Modifier,
+//        navController = navController,
+//        viewModel = viewModel
+//    )
+//}
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -137,7 +137,9 @@ fun AboutScreen(modifier: Modifier, navController: NavHostController, viewModel:
                         coroutineScope.launch {
                             sheetState.hide()
                             showBottomSheet = false
-                            viewModel.logout(context)
+                            viewModel.logout(
+                                signOut = { viewModel.checkLoggedIn(null) }
+                            )
                         }
                 },
                     onCancel = {
@@ -165,7 +167,9 @@ fun ProfileHeader() {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    modifier = Modifier.size(55.dp).background(Color(0xFFDDE7FF), CircleShape),
+                    modifier = Modifier
+                        .size(55.dp)
+                        .background(Color(0xFFDDE7FF), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("Y", fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -222,9 +226,9 @@ fun MenuItem(text: String, navController: NavController?, route: String?, onClic
             .height(65.dp)
             .background(Color.White)
             .padding(horizontal = 16.dp, vertical = 10.dp)
-            .clickable{
-                when{
-                    navController !=null && route != null -> navController.navigate(route)
+            .clickable {
+                when {
+                    navController != null && route != null -> navController.navigate(route)
                     onClick != null -> onClick()
                 }
             },

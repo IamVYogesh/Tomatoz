@@ -1,148 +1,102 @@
 package com.example.tomato.viewModel
 
-import android.R.attr.name
 import android.content.Context
-import android.util.Log
-import android.util.Log.e
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.tomato.data.User
+import com.example.tomato.data.dataClasses.User
 import com.example.tomato.view.GoogleClient
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.firebase.Firebase
+import com.google.firebase.crashlytics.buildtools.reloc.org.apache.http.auth.AuthState
 import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-import kotlin.contracts.contract
 
 
 class AuthViewModel : ViewModel() {
 
-    private val _authState = MutableStateFlow<AuthState>(AuthState.Initial)
-    val authState: StateFlow<AuthState> = _authState
+    sealed class AuthState {
+        object Loading : AuthState()
+        object Authenticated : AuthState()
+        object Unauthenticated : AuthState()
+        data class Error(val message: String) : AuthState()
+    }
 
+    private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
+    val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
-    private val _user = MutableStateFlow(User(email = "Email", nickName = "Name"))
-    val user: StateFlow<User> = _user
+    private val _user = MutableStateFlow<User?>(null)
+    val user = _user.asStateFlow()
 
-     fun onGoogleLogin(account: GoogleSignInAccount?) {
-        _authState.value = AuthState.Loading
+    fun onGoogleLogin(account: GoogleSignInAccount?) {
+        if (account == null) {
+            _authState.value = AuthState.Error("Account is null")
+            return
+        }
 
         viewModelScope.launch {
             try {
-                if (account != null) {
-                    val name = account.displayName
-                    val email = account.email
+                _authState.value = AuthState.Loading
 
-                    val db = Firebase.firestore
-                    val usersCollection = db.collection("users")
-                    val snapshot = usersCollection.whereEqualTo("email", email).get().await()
+                val db = Firebase.firestore
+                val users = db.collection("users")
 
-                    if (snapshot.isEmpty) {
-                        val userData = hashMapOf(
+                val email = account.email ?: ""
+                val name = account.displayName ?: ""
+
+                val snapshot = users.whereEqualTo("email", email).get().await()
+
+                val documentId = if (snapshot.isEmpty) {
+                    users.add(
+                        mapOf(
                             "nickName" to name,
                             "email" to email,
-                            // Initialize other fields as well
                             "mobileNumber" to "",
                             "dob" to "",
                             "anniversary" to "",
                             "gender" to ""
                         )
-                        val docRef = usersCollection.add(userData).await()
-//                        fetchUser()
-                    }
-                    _authState.value = AuthState.Success
-                    _user.value = User(nickName = name, email = email?:"")
+                    ).await().id
+                } else {
+                    snapshot.documents.first().id
                 }
-                else {
-                    _authState.value = AuthState.Error("Account is null")
-                }
-            }catch (e : Exception){
-                _authState.value = AuthState.Error(e.message?:"")
+
+                _user.value = User(
+                    documentId = documentId,
+                    nickName = name,
+                    email = email
+                )
+
+                _authState.value = AuthState.Authenticated
+
+            } catch (e: Exception) {
+                _authState.value = AuthState.Error(e.message ?: "Login failed")
             }
-
         }
     }
 
-//    fun fetchUser() {
-//        viewModelScope.launch {
-//            try {
-//                val loggedAccount = GoogleSignIn.getLastSignedInAccount(GoogleClient.appContext)
-//                if (loggedAccount?.email == null) {
-//                    // Cannot fetch user if email is not available
-//                    return@launch
-//                }
-//
-//                val db = Firebase.firestore
-//                val snapshot = db.collection("users")
-//                    .whereEqualTo("email", loggedAccount.email)
-//                    .get()
-//                    .await()
-//
-//                if (!snapshot.isEmpty) {
-//                    val document = snapshot.documents.first() // Get the first (and only) document
-//                    val userFromDb = document.toObject(User::class.java)
-//
-//                    // *** CRITICAL FIX: Set the user state with data AND documentId ***
-//                    if (userFromDb != null) {
-//                        _user.value = userFromDb.copy(documentId = document.id)
-//                    }
-//                    _authState.value = AuthState.SignedIn
-//                } else {
-//                    _authState.value = AuthState.LoggedOut
-//                }
-//
-//            } catch (e: Exception) {
-//                _authState.value = AuthState.Error(e.message ?: "Failed to fetch user")
-//            }
-//        }
-//    }
-
-
-
-
-    fun loggedIn(context: Context) {
-        val loggedAccount = GoogleSignIn.getLastSignedInAccount(context)
-        val email = loggedAccount?.email
-        val name = loggedAccount?.displayName
-
-        _user.value = User(nickName = name, email = email?:"")
-
-
-        if (loggedAccount != null) {
-            _authState.value = AuthState.SignedIn
-        } else {
-            _authState.value = AuthState.LoggedOut
-        }
+    fun checkLoggedIn(account: GoogleSignInAccount?) {
+        _authState.value =
+            if (account != null) AuthState.Authenticated
+            else AuthState.Unauthenticated
     }
 
-    fun logout(context: Context) {
-        _authState.value = AuthState.Loading
-        val googleClient = GoogleClient.getGoogleClient(context)
-        googleClient.signOut().addOnCompleteListener {
-            if (it.isSuccessful) {
-                _authState.value = AuthState.LoggedOut
-            } else {
+    fun logout(signOut: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                _authState.value = AuthState.Loading
+                signOut()
+                _authState.value = AuthState.Unauthenticated
+            } catch (e: Exception) {
                 _authState.value = AuthState.Error("Logout failed")
             }
         }
     }
-
-    sealed class AuthState {
-        object Initial : AuthState()
-        object Success : AuthState()
-        object SignedIn : AuthState()
-        object Loading : AuthState()
-        data class Error(val message: String) : AuthState()
-        object LoggedOut : AuthState()
-    }
-
-    // In your AuthViewModel.kt file
 
     fun updateUser(
         name: String,
@@ -153,28 +107,27 @@ class AuthViewModel : ViewModel() {
         gender: String,
         context: Context
     ) {
-        val currentUser = _user.value
-        currentUser.documentId?.let { documentId ->
-            val db = Firebase.firestore
-            val userRef = db.collection ("users").document(documentId)
+        val user = _user.value ?: return
 
-            val updates = mapOf(
-                "nickName" to name,
-                "mobileNumber" to mobile,
-                "email" to email,
-                "dob" to dob,
-                "anniversary" to anniversary,
-                "gender" to gender
+        viewModelScope.launch {
+            Firebase.firestore
+                .collection("users")
+                .document(user.documentId!!)
+                .update(
+                    mapOf(
+                        "nickName" to name,
+                        "mobileNumber" to mobile,
+                        "email" to email,
+                        "dob" to dob,
+                        "anniversary" to anniversary,
+                        "gender" to gender
+                    )
+                ).await()
+
+            _user.value = user.copy(
+                nickName = name,
+                email = email
             )
-
-            userRef.update(updates)
-                .addOnSuccessListener {
-                    Toast.makeText(context, "Profile updated successfully", Toast.LENGTH_SHORT)
-                }
-                .addOnFailureListener { e ->
-                    Toast.makeText(context, "Profile not updated", Toast.LENGTH_SHORT)
-                }
         }
     }
-
 }

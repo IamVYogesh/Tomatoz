@@ -48,13 +48,13 @@ import com.example.tomato.viewModel.AuthViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
 
-@Preview(showSystemUi = true)
-@Composable
-fun ShowSignInScreen() {
-    val navController = rememberNavController()
-    val viewModel: AuthViewModel = viewModel()
-    SignInScreen(modifier = Modifier, viewModel, navController)
-}
+//@Preview(showSystemUi = true)
+//@Composable
+//fun ShowSignInScreen() {
+//    val navController = rememberNavController()
+//    val viewModel: AuthViewModel = viewModel()
+//    SignInScreen(modifier = Modifier, viewModel, navController)
+//}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

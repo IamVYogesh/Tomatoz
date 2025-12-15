@@ -1,5 +1,6 @@
 package com.example.tomato.view.screens
 
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,21 +9,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AttachMoney
@@ -35,7 +34,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,17 +54,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.tomato.R
-import com.example.tomato.data.Menu
-import com.example.tomato.data.RecommendedFoodItems
-import com.example.tomato.data.Restaurants
-import com.example.tomato.data.SampleFoodItems
-import com.example.tomato.data.SearchCard
+import com.example.tomato.data.dataClasses.Menu
+import com.example.tomato.data.dataClasses.SampleFoodItems
+import com.example.tomato.data.dataClasses.SearchCard
 import com.example.tomato.view.Colors
 import com.example.tomato.view.SampleFoodCard
 import com.example.tomato.view.SearchCards
@@ -74,27 +73,64 @@ import com.google.accompanist.pager.ExperimentalPagerApi
 import com.google.accompanist.pager.HorizontalPager
 import com.google.accompanist.pager.PagerState
 import com.google.accompanist.pager.rememberPagerState
-import java.time.format.TextStyle
 import kotlin.collections.map
-import androidx.compose.material3.TextField
-import androidx.compose.material3.Text
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import com.example.tomato.Routes
+import com.example.tomato.apiServices.RestaurantService
+import com.example.tomato.data.dataClasses.Restaurant
+import com.example.tomato.data.repository.HomePageRepository
+import com.example.tomato.viewModel.ApiState
+import com.example.tomato.viewModel.SharedRestaurantViewModel
+import com.google.gson.Gson
+
+
+
+//@Composable
+//@Preview(showSystemUi = true)
+//fun ShowHomePage() {
+//    val viewModel: AuthViewModel = viewModel()
+//    val navController = rememberNavController()
+//    HomePage(
+//        modifier = Modifier, viewModel, navController,
+//
+//    )
+//}
 
 
 @Composable
-@Preview(showSystemUi = true)
-fun ShowHomePage() {
-    val viewModel: AuthViewModel = viewModel()
-    val navController = rememberNavController()
-    HomePage(modifier = Modifier, viewModel, navController)
+fun HomePage(modifier: Modifier, viewModel: SharedRestaurantViewModel, navController: NavController){
+
+    val apiState by viewModel.apiState.collectAsState()
+    val restaurants = (apiState as? ApiState.Success)?.data.orEmpty()
+    val isLoading = apiState is ApiState.Loading
+    val isError = apiState is ApiState.Error
+
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        HomeContent(
+            modifier = modifier,
+            listOfRestaurants = restaurants,
+            navController = navController
+        )
+
+        if (isLoading) {
+            LoadingOverlay()
+        }
+
+        if (isError) {
+            ErrorOverlay((apiState as ApiState.Error).message)
+        }
+    }
 }
 
 @Composable
-fun HomePage(modifier: Modifier, viewModel: AuthViewModel, navController : NavController) {
-
-    val context = LocalContext.current
+fun HomeContent(
+    modifier: Modifier,
+    listOfRestaurants: List<Restaurant>,
+    navController: NavController
+) {
 
     val sampleFoodList = listOf(
         SampleFoodItems(R.drawable.biriyani, "Biriyani"),
@@ -118,60 +154,8 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel, navController : NavCo
         SearchCard(filterName = "Rating 4.0+"),
         SearchCard(filterName = "Previously ordered")
     )
-
-    val recommendedFoodList = listOf(
-        RecommendedFoodItems(
-            R.drawable.biriyani,
-            "Flat 100% off",
-            4.0,
-            "Restaurant name",
-            "25-30 mins"
-        ),
-        RecommendedFoodItems(R.drawable.rolls, "Flat 50% off", 4.5, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.cakes4, "Flat 100% off", 2.6, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.rolls, "Flat 15% off", 4.5, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.biriyani, "Flat 52% off", 4.9, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.cakes4, "Flat 100% off", 4.5, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 3.0, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.rolls, "Flat 100% off", 5.3, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 5.0, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(
-            R.drawable.biriyani,
-            "Flat 100% off",
-            4.2,
-            "Restaurant name",
-            "25-30 mins"
-        ),
-        RecommendedFoodItems(R.drawable.cakes4, "Flat 100% off", 4.5, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.biriyani, "Flat 100% off", 1.5, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(R.drawable.rolls, "Flat 100% off", 4.6, "Restaurant name", "25-30 mins"),
-        RecommendedFoodItems(
-            R.drawable.biriyani,
-            "Flat 100% off",
-            4.0,
-            "Restaurant name",
-            "25-30 mins"
-        ),
-
-        )
-
-
-    val listOfMenu = listOf(
-        Menu("Chicken tikka biriyani", 399, null,R.drawable.biriyani),
-        Menu("Cakes", 599, null,R.drawable.cakes4),
-        Menu("Spicy Chicken Roll", 99, null,R.drawable.rolls),
-        Menu("Chicken tikka biriyani", 399, null,R.drawable.biriyani),
-
-        )
-
-    val listOfRestaurants = listOf(
-        Restaurants("Aroma's Hyderabad Biriyani", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 6),
-        Restaurants("Jeeshan", listOfMenu, 4.2, "Flat 100% off", "25-30 mins", 2),
-        Restaurants("Chettinadu thalapakatti", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 5),
-        Restaurants("Godhavari ruchulu", listOfMenu, 3.8, "Flat 100% off", "25-30 mins", 2),
-        Restaurants("Aroma's Hyderabad Biriyani", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 4),
-        Restaurants("Fake paneer house", listOfMenu, 4.5, "Flat 100% off", "25-30 mins", 2)
-    )
+    val context = LocalContext.current
+    val listState = rememberLazyListState()
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -179,7 +163,8 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel, navController : NavCo
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Colors.background)
+                .background(Colors.background),
+            state = listState
         ) {
             item {
                 Box(
@@ -233,14 +218,16 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel, navController : NavCo
             ) }
 
 
-            items(listOfRestaurants) { restaurant ->
+            items(items = listOfRestaurants, key = { it.id }) { restaurant ->
                 RestaurantCard(
+                    id = restaurant.id,
                     listOfMenu = restaurant.menu,
                     restaurantName = restaurant.name,
                     rating = restaurant.rating,
                     offer = restaurant.offer,
                     deliveryTime = restaurant.deliveryTime,
-                    distance = restaurant.distance
+                    distance = restaurant.distance,
+                    navController = navController
                 )
             }
         }
@@ -252,16 +239,16 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel, navController : NavCo
                 .padding(16.dp)
         ) {
 
-            // ---------- TOP ROW (Location + badges + icons) ----------
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
 
-                // LEFT: Location + subtitle
                 Column(
                     verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(start = 6.dp).fillMaxWidth(0.4f)
+                    modifier = Modifier
+                        .padding(start = 6.dp)
+                        .fillMaxWidth(0.4f)
 
                 ) {
                     Row(
@@ -296,7 +283,6 @@ fun HomePage(modifier: Modifier, viewModel: AuthViewModel, navController : NavCo
                     )
                 }
 
-                // RIGHT: Gold badge + icons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
@@ -383,7 +369,7 @@ fun CircleText(letter: String, navController: NavController) {
         modifier = Modifier
             .size(36.dp)
             .background(Color(0xFFD0E3FF), CircleShape)
-            .clickable{ navController.navigate(Routes.AboutScreen.route) },
+            .clickable { navController.navigate(Routes.AboutScreen.route) },
         contentAlignment = Alignment.Center
     ) {
         Text(letter, fontWeight = FontWeight.Bold, color = Color(0xFF1A73E8))
@@ -410,7 +396,7 @@ fun SearchBarField() {
         TextField(
             value = item,
             onValueChange = { item = it },
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp),
+            textStyle = TextStyle(fontSize = 16.sp),
 
             modifier = Modifier
                 .padding(start = 10.dp)
@@ -473,12 +459,14 @@ fun ToggleIconButton(icon: ImageVector, label: String) {
 @OptIn(ExperimentalPagerApi::class)
 @Composable
 fun RestaurantCard(
+    id : String,
     listOfMenu: List<Menu>,
     restaurantName: String,
     rating: Double,
     offer: String,
     deliveryTime: String,
-    distance: Int
+    distance: Int,
+    navController: NavController
 ) {
 
     val imageList = listOfMenu.map { it.image }
@@ -486,10 +474,15 @@ fun RestaurantCard(
 
     val pagerState: PagerState = rememberPagerState()
 
+    val gson = Gson()
+    val listOfMenuJson = Uri.encode(gson.toJson(listOfMenu))
+
+
     Surface(
         modifier = Modifier
             .padding(12.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .clickable { navController.navigate("${Routes.DetailScreen.route}/${id}") },
         shape = RoundedCornerShape(20.dp),
         tonalElevation = 6.dp,
         shadowElevation = 10.dp
@@ -505,8 +498,8 @@ fun RestaurantCard(
                     modifier = Modifier.fillMaxSize()
                 ) { page ->
 
-                    Image(
-                        painter = painterResource(imageList[page]),
+                    AsyncImage(
+                        model = painterResource(imageList[page]),
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop

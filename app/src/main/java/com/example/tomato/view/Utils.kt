@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 
 
 @Composable
@@ -52,8 +53,8 @@ fun SampleFoodCard(id : Int, foodName : String){
         verticalArrangement = Arrangement.Center,
 
         ){
-        Image(
-            painter = painterResource(id = id),
+        AsyncImage(
+            model = painterResource(id = id),
             contentDescription = "Food Image",
             modifier = Modifier
                 .fillMaxWidth()
@@ -102,7 +103,6 @@ fun SearchCards(
             Text(
                 text = filterName,
                 color = Color.White,
-//                modifier = Modifier.weight(1f) // pushes dropdown icon to end
             )
 
             if (dropDownIcon != null) {

@@ -1,7 +1,5 @@
 package com.example.tomato.view.screens
 
-import android.R.attr.name
-import android.R.attr.singleLine
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -24,6 +22,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -33,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -49,16 +47,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.tomato.R
-import com.example.tomato.data.User
 import com.example.tomato.view.Colors
 import com.example.tomato.viewModel.AuthViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.firestore.firestore
 
 //
 //@Composable
@@ -71,26 +64,25 @@ import com.google.firebase.firestore.firestore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(modifier: Modifier, viewModel: AuthViewModel) {
+fun ProfileScreen(modifier: Modifier, authViewModel: AuthViewModel) {
 
     val scrollState = rememberScrollState()
+    val user by authViewModel.user.collectAsState()
     val context = LocalContext.current
-    val user by viewModel.user.collectAsState()
 
-    var name by remember(user) { mutableStateOf(user.nickName ?: "") }
-    var mobile by remember(user) { mutableStateOf(user.mobileNumber ?: "") }
-    var email by remember(user) { mutableStateOf(user.email ?: "") }
-    var dob by remember(user) { mutableStateOf(user.dob ?: "") }
-    var anniversary by remember(user) { mutableStateOf(user.anniversary ?: "") }
-    var gender by remember(user) { mutableStateOf(user.gender ?: "") }
+    var name by remember(user) { mutableStateOf(user?.nickName ?: "") }
+    var mobile by remember(user) { mutableStateOf(user?.mobileNumber ?: "") }
+    var email by remember(user) { mutableStateOf(user?.email ?: "") }
+    var dob by remember(user) { mutableStateOf(user?.dob ?: "") }
+    var anniversary by remember(user) { mutableStateOf(user?.anniversary ?: "") }
+    var gender by remember(user) { mutableStateOf(user?.gender ?: "") }
 
-    // This checks if any of the fields have been modified from their original values
-    val isModified = name != (user.nickName ?: "") ||
-            mobile != (user.mobileNumber ?: "") ||
-            email != (user.email ?: "") ||
-            dob != (user.dob ?: "") ||
-            anniversary != (user.anniversary ?: "") ||
-            gender != (user.gender ?: "")
+    val isModified = name != (user?.nickName ?: "") ||
+            mobile != (user?.mobileNumber ?: "") ||
+            email != (user?.email ?: "") ||
+            dob != (user?.dob ?: "") ||
+            anniversary != (user?.anniversary ?: "") ||
+            gender != (user?.gender ?: "")
 
     Scaffold(
         topBar = {
@@ -123,7 +115,7 @@ fun ProfileScreen(modifier: Modifier, viewModel: AuthViewModel) {
             ) {
                 Button(
                     onClick = {
-                        viewModel.updateUser(
+                        authViewModel.updateUser(
                             name = name,
                             mobile = mobile,
                             email =email,
@@ -136,10 +128,16 @@ fun ProfileScreen(modifier: Modifier, viewModel: AuthViewModel) {
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
-                        .background(if (isModified) Colors.theme else Color.Transparent )
-                        .clip(RoundedCornerShape(12.dp)),
-                    enabled = false
+                        .height(50.dp),
+//                        .background(if (isModified) Colors.theme else Color.Transparent )
+//                        .clip(RoundedCornerShape(12.dp)),
+                    enabled = isModified,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Colors.theme,
+                        contentColor = Color.White,
+                        disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
+                        disabledContentColor = Color.White.copy(alpha = 0.7f)
+                    )
                 ) {
                     Text("Update profile", color = if (isModified) Color.White else Color.Gray)
                 }
@@ -255,7 +253,7 @@ fun ProfileTextField(
         onValueChange = onValueChange,
         label = { Text(label) },
         trailingIcon = {
-            if (showClear && value!!.isNotEmpty()) {
+            if (showClear &&  !value.isNullOrEmpty()) {
                 IconButton(onClick = { onValueChange("") }) {
                     Icon(Icons.Default.Close, contentDescription = null)
                 }
